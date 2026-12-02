@@ -70,6 +70,16 @@
       "flashJson": "public/flash.json",
       "check": "npm run typecheck; npm test; npm run build; npx playwright test tests/e2e/flash.spec.ts",
       "deploy": "Push main. Its ready workflow updates the ready branch; the games site picks it up within 10 minutes, or right away with: gh workflow run deploy.yml -R roamingjackmans-pixel/games"
+    },
+    {
+      "id": "nixies",
+      "name": "Nixies: Play with them All!",
+      "path": "/games/nixies/",
+      "source": "C:\\dev\\Nixies",
+      "repo": "roamingjackmans-pixel/nixies",
+      "flashJson": "public/flash.json",
+      "check": "npm run typecheck; npm test; npm run build",
+      "deploy": "Push main. Its ready workflow updates the ready branch; the games site picks it up within 10 minutes, or right away with: gh workflow run deploy.yml -R roamingjackmans-pixel/games. public/flash.json is written from src/flash/mods.ts: npx vitest run --config vitest.sim.config.ts flashjson"
     }
   ],
   "notInRotation": [
