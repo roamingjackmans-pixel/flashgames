@@ -80,6 +80,16 @@
       "flashJson": "public/flash.json",
       "check": "npm run typecheck; npm test; npm run build",
       "deploy": "Push main. Its ready workflow updates the ready branch; the games site picks it up within 10 minutes, or right away with: gh workflow run deploy.yml -R roamingjackmans-pixel/games. public/flash.json is written from src/flash/mods.ts: npx vitest run --config vitest.sim.config.ts flashjson"
+    },
+    {
+      "id": "shesakeeper",
+      "name": "She's A Keeper",
+      "path": "/games/shesakeeper/",
+      "source": "C:\\dev\\ShesAKeeper",
+      "repo": "roamingjackmans-pixel/shesakeeper",
+      "flashJson": "public/flash.json",
+      "check": "npm run typecheck; npm test; npm run build",
+      "deploy": "Push main. Its ready workflow updates the ready branch; the games site picks it up within 10 minutes, or right away with: gh workflow run deploy.yml -R roamingjackmans-pixel/games. public/flash.json is written from src/flash/mods.ts: $env:FLASH_JSON='write'; npx vitest run tests/flash.test.ts. A natural 5-minute game (a run is fishing holes back to back)."
     }
   ],
   "notInRotation": [
