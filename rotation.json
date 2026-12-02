@@ -90,10 +90,19 @@
       "flashJson": "public/flash.json",
       "check": "npm run typecheck; npm test; npm run build",
       "deploy": "Push main. Its ready workflow updates the ready branch; the games site picks it up within 10 minutes, or right away with: gh workflow run deploy.yml -R roamingjackmans-pixel/games. public/flash.json is written from src/flash/mods.ts: $env:FLASH_JSON='write'; npx vitest run tests/flash.test.ts. A natural 5-minute game (a run is fishing holes back to back)."
+    },
+    {
+      "id": "cadence",
+      "name": "Cadence",
+      "path": "/games/Cadence/",
+      "source": "C:\\dev\\Cadence",
+      "repo": "roamingjackmans-pixel/Cadence",
+      "flashJson": "flash.json",
+      "check": "npm test; npm run stamp; npm run smoke",
+      "deploy": "Push main. Its ready workflow (tools/stamp.mjs builds _site, flash.json included) updates the ready branch; the games site picks it up within 10 minutes, or right away with: gh workflow run deploy.yml -R roamingjackmans-pixel/games. The game lives at /games/Cadence/ with a capital C (/games/cadence/ is only a redirect). flash.json is written from src/flashrules.js; tools/test-flash.mjs checks they match. Added by the owner's request on 2026-12-02."
     }
   ],
   "notInRotation": [
-    { "id": "cadence", "why": "The owner left it out at launch (2026-11-23). Ask him before adding it." },
     { "id": "joebrawla", "why": "Not on the games site yet (2026-11-23). Its arcade ladder, Survival and Boss Rush are single-player: add it once it is deployed and fully built." },
     { "id": "roleplay20", "why": "Social game with no single-player campaign (owner, 2026-11-23)." },
     { "id": "lieage", "why": "Party game (owner, 2026-11-23)." },
