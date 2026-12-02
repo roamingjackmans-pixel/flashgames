@@ -23,7 +23,7 @@
       const $ = (id) => document.getElementById(id);
       let score = 0;
       const step = FlashRun.has('big') ? 100 : 10;
-      $('mods').textContent = FlashRun.active ? 'mods: ' + FlashRun.mods.join(', ') + ' · seed ' + FlashRun.seed : 'not a flash run';
+      $('mods').textContent = FlashRun.active ? 'mods: ' + FlashRun.mods.join(', ') + ' · seed ' + FlashRun.seed + ' · limit ' + FlashRun.limit : 'not a flash run';
       const freeze = () => document.querySelectorAll('button').forEach((b) => (b.disabled = true));
       FlashRun.onEnd(() => {
         freeze();

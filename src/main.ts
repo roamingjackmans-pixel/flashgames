@@ -1,5 +1,5 @@
 import './style.css';
-import { ApiError, api, getToken, setToken, type DayRecord, type FriendsView, type PastDay, type Plan, type Profile, type Row, type Today } from './api';
+import { ApiError, api, getToken, setToken, type DayRecord, type EventId, type FriendsView, type Mod, type MyRun, type PastDay, type PlanEvent, type Profile, type Standing, type Today } from './api';
 import { RunController } from './run';
 import { fmtClock, fmtDay, fmtScore, fmtShort, fmtUntil, h, MEDAL_ICON, ordinal, shiftDay, yearGrid } from './util';
 
@@ -40,11 +40,16 @@ function logo(): HTMLElement {
   return h('div.logo', h('span.bolt', '⚡'), h('span.word', 'FLASH'), h('span.word.two', 'GAMES'));
 }
 
-function modStickers(plan: Plan, small = false): HTMLElement {
+/** "15-minute run" */
+const runName = (e: { limit: number }): string => `${Math.round(e.limit / 60)}-minute run`;
+/** the short tag for a run on boards and lists */
+const RUN_TAG: Record<EventId, string> = { long: '15 min', short: '5 min' };
+
+function modStickers(run: { mods: Mod[] }, small = false): HTMLElement {
   return h(
     'div.mods',
     { class: small ? 'small' : '' },
-    ...plan.mods.map((m, i) => h('div.mod', { class: `c${i % 4}` }, h('div.mod-name', m.name), small ? null : h('div.mod-text', m.text))),
+    ...run.mods.map((m, i) => h('div.mod', { class: `c${i % 4}` }, h('div.mod-name', m.name), small ? null : h('div.mod-text', m.text))),
   );
 }
 
@@ -96,19 +101,30 @@ function signIn(): void {
   );
   setMode('in');
   const preview = h('div.preview');
-  app.replaceChildren(h('div.page.signin-page', h('header.top', logo()), h('main.signin-wrap', h('section.pitch', h('h1', 'One game. One day. Fifteen minutes.'), h('p', 'Every day FlashGames turns one of Joseph’s games into a 15-minute speedrun with a few crazy rules. Everyone plays the same run. Beat your friends for the day, collect medals, and come back tomorrow for something new.'), preview), form)));
+  app.replaceChildren(h('div.page.signin-page', h('header.top', logo()), h('main.signin-wrap', h('section.pitch', h('h1', 'Two games. One day. Twenty minutes.'), h('p', 'Every day FlashGames turns two of Joseph’s games into speedruns with a few crazy rules: one for 15 minutes, one for 5. Everyone plays the same runs. Score points against your friends, take the day, collect medals, and come back tomorrow for something new.'), preview), form)));
   void api
     .today()
     .then((t) => {
       if (!t.plan) return;
-      preview.append(h('div.label', `Today · ${fmtDay(t.date)}`), h('div.preview-game', t.plan.game.name), h('div.preview-title', t.plan.title), modStickers(t.plan, true));
+      preview.append(h('div.label', `Today · ${fmtDay(t.date)}`), ...t.plan.events.map((e) => h('div.preview-ev', h('div.label.small', runName(e)), h('div.preview-game', e.game.name), h('div.preview-title', e.title), modStickers(e, true))));
     })
     .catch(() => undefined);
 }
 
 // ------------------------------------------------------------------ home
 
-function boardTable(rows: Row[], opts: { medals?: boolean; empty: string; onPick?: (r: Row) => void }): HTMLElement {
+/** "15 min 12,345 (1st) · 5 min 800 (2nd)" */
+function runLine(r: Standing): string {
+  return (['long', 'short'] as const)
+    .flatMap((ev) => {
+      const x = r[ev];
+      return x ? [`${RUN_TAG[ev]} ${fmtScore(x.score)} (${ordinal(x.place)})`] : [];
+    })
+    .join(' · ');
+}
+
+/** you and your friends for a day: place by points, with each run's score and place */
+function standingsTable(rows: Standing[], opts: { medals?: boolean; empty: string; onPick?: (r: Standing) => void }): HTMLElement {
   if (!rows.length) return h('div.empty', opts.empty);
   return h(
     'ol.board',
@@ -117,12 +133,15 @@ function boardTable(rows: Row[], opts: { medals?: boolean; empty: string; onPick
         'li.row',
         { class: `${r.me ? 'me' : ''} p${Math.min(r.place, 4)}`, onclick: opts.onPick && !r.me ? () => opts.onPick!(r) : undefined, title: r.me ? undefined : `See ${r.name}’s year` },
         h('span.place', opts.medals && r.medal ? MEDAL_ICON[r.medal] : ordinal(r.place)),
-        h('span.who', h('span.name', r.name), h('span.detail', r.detail || '')),
-        h('span.score', fmtScore(r.score)),
+        h('span.who', h('span.name', r.name), h('span.detail', runLine(r))),
+        h('span.score', String(r.points), h('small', r.points === 1 ? ' pt' : ' pts')),
       ),
     ),
   );
 }
+
+/** "Dungeon Joe + Nixies" */
+const dayGames = (d: DayRecord): string => [d.long?.name, d.short?.name].filter(Boolean).join(' + ');
 
 function yearView(p: Profile, onDay?: (date: string) => void): HTMLElement {
   const byDate = new Map<string, DayRecord>(p.days.map((d) => [d.date, d]));
@@ -132,7 +151,7 @@ function yearView(p: Profile, onDay?: (date: string) => void): HTMLElement {
     const d = byDate.get(c.date);
     const cls = c.future ? 'future' : d ? (d.medal ?? (d.place == null && c.date === p.today ? 'live' : 'played')) : 'none';
     const day = c.date.slice(0, 4) === p.today.slice(0, 4) ? fmtDay(c.date) : `${fmtDay(c.date)}, ${c.date.slice(0, 4)}`;
-    const tip = d ? `${day} · ${d.name || d.game} · ${fmtScore(d.score)}${d.place ? ` · ${ordinal(d.place)} of ${d.of}` : c.date === p.today ? ' · today' : ''}` : day;
+    const tip = d ? `${day} · ${dayGames(d)}${d.points != null ? ` · ${d.points} pts` : ''}${d.place ? ` · ${ordinal(d.place)} of ${d.of}` : c.date === p.today ? ' · today' : ''}` : day;
     const open = onDay && d && c.date < p.today ? () => onDay(c.date) : undefined;
     grid.append(h('i', { class: `${cls}${c.date === p.today ? ' today' : ''}${open ? ' go' : ''}`, title: open ? `${tip} · see the day` : tip, onclick: open, style: `grid-column:${c.col + 1};grid-row:${c.row + 1}` }));
   }
@@ -175,8 +194,8 @@ async function showProfile(userId: string, name: string): Promise<void> {
                 'li',
                 { class: over ? 'go' : '', title: over ? 'See the day' : 'Today', onclick: over ? () => open(d.date) : undefined },
                 h('span.when', fmtShort(d.date)),
-                h('span.what', d.title || d.name),
-                h('span.score', fmtScore(d.score)),
+                h('span.what', [d.long?.title, d.short?.title].filter(Boolean).join(' + ')),
+                h('span.score', d.points != null ? `${d.points} pts` : ''),
                 h('span.place', d.medal ? MEDAL_ICON[d.medal] : d.place ? ordinal(d.place) : ''),
               );
             }),
@@ -259,6 +278,26 @@ async function home(): Promise<void> {
   );
 }
 
+/** one of today's runs: its game, title, modifiers, points, PLAY, and your best so far */
+function runCard(e: PlanEvent, mine: MyRun | undefined): HTMLElement {
+  return h(
+    'article.run-card',
+    { class: e.id },
+    h('div.run-label', h('span', runName(e)), h('span.run-points', `1st ${e.points[0]} · 2nd ${e.points[1]} · 3rd ${e.points[2]} points`)),
+    h('div.game-name', e.game.name),
+    h('div.tagline', e.game.tagline),
+    h('h2.day-title', e.title),
+    e.blurb ? h('p.blurb', e.blurb) : null,
+    modStickers(e),
+    h('div.rules', h('div', h('b', 'Goal: '), e.game.goal), h('div', h('b', 'Scoring: '), e.game.scoring)),
+    h(
+      'div.play-row',
+      h('button.btn.play', { onclick: () => void startRun(e), 'aria-label': `Play the ${runName(e)}` }, h('span', 'PLAY'), h('small', fmtClock(e.limit * 1000))),
+      h('div.mine', mine?.best != null ? [h('div.label', 'Your best today'), h('div.best', fmtScore(mine.best)), h('div.muted.small', `${mine.detail ? `${mine.detail} · ` : ''}${mine.runs} run${mine.runs === 1 ? '' : 's'}`)] : h('div.muted', 'No run yet today. Play as often as you like: your best counts.')),
+    ),
+  );
+}
+
 /** the days that are over that the "Past days" panel steps through, newest first: every day you played, yesterday,
  * and a day opened from a friend's year */
 function pastDates(t: Today, me: Profile): string[] {
@@ -292,9 +331,8 @@ function pastPanel(t: Today, me: Profile): HTMLElement | null {
     );
     const fill = (d: PastDay): void =>
       body.replaceChildren(
-        h('div.y-title', h('b', d.plan.game.name), ` · ${d.plan.title}`),
-        modStickers(d.plan, true),
-        boardTable(d.board, { medals: true, empty: 'Nobody here played that day.', onPick: (r) => void showProfile(r.userId, r.name) }),
+        ...d.plan.events.map((e) => h('div.past-ev', h('div.y-title', h('span.run-tag', RUN_TAG[e.id]), h('b', e.game.name), ` · ${e.title}`), modStickers(e, true))),
+        standingsTable(d.standings, { medals: true, empty: 'Nobody here played that day.', onPick: (r) => void showProfile(r.userId, r.name) }),
       );
     const have = pastCache.get(date);
     if (have) return fill(have);
@@ -335,31 +373,21 @@ function renderHome(t: Today, me: Profile): void {
   tickCountdown();
 
   const rerender = (): void => renderHome(today ?? t, me);
-  const mine = t.me;
   const hero = plan
     ? h(
         'section.hero',
         h('div.ribbon', h('span', `Today · ${fmtDay(t.date)}`), countdown),
-        h('div.game-name', plan.game.name),
-        h('div.tagline', plan.game.tagline),
-        h('h1.day-title', plan.title),
-        plan.encore ? h('p.encore', `Encore of ${fmtDay(plan.encore)}: same game and rules, new seed.`) : null,
-        plan.blurb ? h('p.blurb', plan.blurb) : null,
-        modStickers(plan),
-        h('div.rules', h('div', h('b', 'Goal: '), plan.game.goal), h('div', h('b', 'Scoring: '), plan.game.scoring)),
-        h(
-          'div.play-row',
-          h('button.btn.play', { onclick: () => void startRun(plan) }, h('span', 'PLAY'), h('small', '15:00')),
-          h('div.mine', mine?.best != null ? [h('div.label', 'Your best today'), h('div.best', fmtScore(mine.best)), h('div.muted.small', `${mine.detail ? `${mine.detail} · ` : ''}${mine.runs} run${mine.runs === 1 ? '' : 's'}`)] : h('div.muted', 'No run yet today. Play as often as you like: your best counts.')),
-        ),
+        plan.encore ? h('p.encore', `Encore of ${fmtDay(plan.encore)}: same games and rules, new seeds.`) : null,
+        ...plan.events.map((e) => runCard(e, t.me?.events[e.id])),
+        plan.events.length > 1 ? h('p.day-rule', 'The day goes to whoever scores the most points across both runs. Equal points go to the better place in the 15-minute run.') : null,
       )
-    : h('section.hero.none', h('div.ribbon', h('span', `Today · ${fmtDay(t.date)}`), countdown), h('h1.day-title', 'No run today'), h('p', 'Today’s run hasn’t been set up. Check back after midnight (US Central).'));
+    : h('section.hero.none', h('div.ribbon', h('span', `Today · ${fmtDay(t.date)}`), countdown), h('h1.day-title', 'No run today'), h('p', 'Today’s runs haven’t been set up. Check back after midnight (US Central).'));
 
   const boardPanel = h(
     'section.panel.today-board',
     h('h2', 'Today vs your friends'),
     h('div.muted.small', `${t.players} ${t.players === 1 ? 'player' : 'players'} on the server today`),
-    boardTable(t.board ?? [], { empty: 'Nobody here has played yet. Be first.', onPick: (r) => void showProfile(r.userId, r.name) }),
+    standingsTable(t.standings ?? [], { empty: 'Nobody here has played yet. Be first.', onPick: (r) => void showProfile(r.userId, r.name) }),
   );
   const past = pastPanel(t, me);
 
@@ -388,18 +416,19 @@ function renderHome(t: Today, me: Profile): void {
         signIn();
       } }, 'Sign out'))),
       h('main.home', h('div.col.main-col', hero, h('section.panel.mine-panel', h('h2', 'Your trophy shelf'), shelf(me, openPast))), h('div.col.side-col', boardPanel, past, friends ? friendsPanel(friends, rerender) : null)),
-      h('footer.foot', `FlashGames ${__GAME_VERSION__} · One run a day, as many tries as you like, best score counts. Days change at midnight US Central.`),
+      h('footer.foot', `FlashGames ${__GAME_VERSION__} · Two runs a day, 15 and 5 minutes, as many tries as you like, best score counts. Days change at midnight US Central.`),
     ),
   );
 }
 
 // ------------------------------------------------------------------ the run
 
-async function startRun(plan: Plan): Promise<void> {
+async function startRun(e: PlanEvent): Promise<void> {
   if (!today) return;
+  const date = today.date;
   let start;
   try {
-    start = await api.startRun(today.date);
+    start = await api.startRun(date, e.id);
   } catch (e) {
     if (e instanceof ApiError && e.status === 409) {
       toast('A new day started. Here’s today’s run.');
@@ -408,11 +437,11 @@ async function startRun(plan: Plan): Promise<void> {
     return toast(e instanceof Error ? e.message : 'Could not start a run.', true);
   }
   clearHomeTimers();
-  const frame = h('iframe.game', { src: `${start.path}?flash=${start.flash}`, allow: 'autoplay; fullscreen; gamepad; clipboard-write; screen-wake-lock', title: plan.game.name });
+  const frame = h('iframe.game', { src: `${start.path}?flash=${start.flash}`, allow: 'autoplay; fullscreen; gamepad; clipboard-write; screen-wake-lock', title: e.game.name });
   const timer = h('div.timer', fmtClock(start.limit * 1000));
   const score = h('div.run-score', '0');
   const detail = h('div.run-detail', '');
-  const overlay = h('div.overlay', h('div.ov-card', h('div.ov-big', 'Loading…'), h('div.muted', plan.game.name)));
+  const overlay = h('div.overlay', h('div.ov-card', h('div.ov-big', 'Loading…'), h('div.muted', `${e.game.name} · ${runName(e)}`)));
   const endBtn = h('button.btn.small.ghost', { onclick: () => {
     if (ctl.phase === 'running' && !confirm('End this run now? Your score so far counts.')) return;
     if (ctl.phase === 'loading' || ctl.phase === 'countdown' || ctl.phase === 'failed') return leave();
@@ -434,7 +463,7 @@ async function startRun(plan: Plan): Promise<void> {
     if (ctl.phase === 'countdown') {
       const n = Math.max(1, Math.ceil((ctl.countdownEnds - Date.now()) / 1000));
       overlay.hidden = false;
-      overlay.replaceChildren(h('div.ov-card.count', h('div.ov-num', String(n)), modStickers(plan, true)));
+      overlay.replaceChildren(h('div.ov-card.count', h('div.ov-num', String(n)), modStickers(e, true)));
     } else if (ctl.phase === 'running') {
       overlay.hidden = true;
     } else if (ctl.phase === 'ending') {
@@ -445,14 +474,15 @@ async function startRun(plan: Plan): Promise<void> {
       const word = ctl.reason === 'won' ? 'YOU BEAT IT!' : ctl.reason === 'dead' ? 'RUN OVER' : ctl.reason === 'quit' ? 'Run ended' : 'TIME!';
       const card = h('div.ov-card.result', h('div.ov-big', word), h('div.label', 'Final score'), h('div.final', fmtScore(ctl.score)), h('div.muted', ctl.detail), h('div.saving.muted.small', ctl.saved ? 'Saved to today’s board.' : 'Saving…'), h('div.ov-btns', h('button.btn.big', { onclick: () => {
         leave();
-        void startAgain(plan);
+        void startAgain(e, date);
       } }, 'Run it again'), h('button.btn.ghost', { onclick: leave }, 'Back to the board')));
       overlay.replaceChildren(card);
       void api
         .today()
         .then((t2) => {
-          const mine = t2.board?.find((r) => r.me);
-          if (mine) card.insertBefore(h('div.placing', `Today’s best ${fmtScore(mine.score)} · ${ordinal(mine.place)} of ${t2.board!.length} among your friends`), card.querySelector('.ov-btns'));
+          const mine = t2.standings?.find((r) => r.me);
+          const inRun = mine?.[e.id];
+          if (mine && inRun) card.insertBefore(h('div.placing', `Your best ${fmtScore(inRun.score)}: ${ordinal(inRun.place)} in the ${runName(e)} among your friends. ${ordinal(mine.place)} for the day so far, ${mine.points} ${mine.points === 1 ? 'point' : 'points'}.`), card.querySelector('.ov-btns'));
         })
         .catch(() => undefined);
     } else if (ctl.phase === 'failed') {
@@ -492,20 +522,21 @@ async function startRun(plan: Plan): Promise<void> {
   app.replaceChildren(
     h(
       'div.run',
-      h('header.run-bar', h('div.run-game', h('span.bolt', '⚡'), h('b', plan.game.name), modStickers(plan, true)), timer, h('div.run-right', h('div.run-scores', score, detail), endBtn)),
+      h('header.run-bar', h('div.run-game', h('span.bolt', '⚡'), h('b', e.game.name), h('span.run-tag', RUN_TAG[e.id]), modStickers(e, true)), timer, h('div.run-right', h('div.run-scores', score, detail), endBtn)),
       h('div.stage', frame, overlay),
     ),
   );
   raf = requestAnimationFrame(loop);
 }
 
-async function startAgain(plan: Plan): Promise<void> {
+async function startAgain(e: PlanEvent, date: string): Promise<void> {
   try {
     await loadToday();
   } catch {
     /* try with what we have */
   }
-  if (today?.plan && today.plan.date === plan.date) void startRun(today.plan);
+  const again = today?.date === date ? today.plan?.events.find((x) => x.id === e.id) : undefined;
+  if (again) void startRun(again);
 }
 
 void home();

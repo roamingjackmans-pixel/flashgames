@@ -1,22 +1,26 @@
 # ⚡ FlashGames
 
-**One game. One day. Fifteen minutes.** Every day FlashGames turns one of Joseph's single-player games into a
-15-minute speedrun with a few crazy rules: Dungeon Joe with 1 HP and every stat maxed, the Gobble Saloon where every
-card is wild, Smash Your Bros on the moon. Everyone plays the same run that day. Beat your friends, collect medals,
-come back tomorrow for something new.
+**Two games. One day. Twenty minutes.** Every day FlashGames turns two of Joseph's single-player games into
+speedruns with a few crazy rules, one for 15 minutes and one for 5: Dungeon Joe with 1 HP and every stat maxed, the
+Gobble Saloon where every card is wild, Smash Your Bros on the moon. Everyone plays the same runs that day. Score
+points against your friends, take the day, collect medals, come back tomorrow for something new.
 
 **Play:** https://josephjackman.com/games/flashgames/
 
 ## How a day works
 
-- **The day's run.** A game, 2–3 modifiers, a seed. Same for everyone. It changes at **midnight US Central**, and
-  old days can't be played.
-- **Play as often as you like.** Each run is 15 minutes on FlashGames' clock (3-2-1, then go). Your best run of the
-  day is your score. The game shows its score as you play; it's saved as you go, so closing the tab keeps it.
+- **The day's two runs.** A 15-minute run and a 5-minute run, usually two different games, each with 2–3
+  modifiers and a seed. Same for everyone. They change at **midnight US Central**, and old days can't be played.
+- **Play as often as you like.** Each run is timed on FlashGames' clock (3-2-1, then go). Your best in each run is
+  your score for it. The game shows its score as you play; it's saved as you go, so closing the tab keeps it.
+- **Points.** In each run, the top three among you and your friends score points: 10, 7 and 3 in the 15-minute run,
+  5, 2 and 1 in the 5-minute run. The day goes by points; equal points go to whoever placed better in the 15-minute
+  run (1st in the 5-minute and 2nd in the 15-minute is 12 points, and so is 1st in the 15-minute and 2nd in the
+  5-minute, but the second wins the day).
 - **You vs your friends.** The board shows you and your friends. Same accounts and friends as Shoallhell, Smash Your
   Bros and Baker's Dozen: sign in once, add friends by their 4-digit code.
-- **Medals, forever.** After midnight each day is settled: your place among you and your friends who played, and the
-  top three get medals (a day none of your friends played is 1st and a gold). Your trophy shelf counts 🥇🥈🥉 forever.
+- **Medals, forever.** After midnight each day is settled: your place for the day among you and your friends who
+  played, and the top three get medals (a day none of your friends played is 1st and a gold). Your trophy shelf counts 🥇🥈🥉 forever.
 - **A year of days.** Your shelf (and your friends') shows a year of daily bests as a grid, coloured by place. The
   "Past days" panel steps through every day you played (or open one from the grid) with that day's board.
 

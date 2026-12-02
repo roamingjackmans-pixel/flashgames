@@ -1,8 +1,15 @@
 # The FlashRun protocol (v1): how a game joins the FlashGames rotation
 
-FlashGames (`josephjackman.com/games/flashgames/`) is a daily 15-minute speedrun of one of the owner's games, with
-a few crazy modifiers. The day changes at midnight US Central; everyone plays the same run (same seed, same
-modifiers) and friends compare scores.
+FlashGames (`josephjackman.com/games/flashgames/`) is two daily speedruns of the owner's games, a 15-minute one and a
+5-minute one, each with a few crazy modifiers. The day changes at midnight US Central; everyone plays the same runs
+(same seed, same modifiers) and friends compare scores.
+
+**A run is 15 or 5 minutes.** The length comes in the code as `limit` (900 or 300 seconds; `FlashRun.limit`). Any
+game in the rotation can be given either slot, so never assume 15 minutes: anything time-based (difficulty and spawn
+ramps, a clock, bonuses for time left) works from `FlashRun.limit`, `timeLeft()` and `elapsed()`, so a 5-minute run
+goes through the same arc, only faster. `goal` and `scoring` in flash.json never name a length ("before time runs
+out"). A game whose runs can't fit in 5 minutes says so in flash.json with `"limits": [900]`, and the planner keeps it
+to the 15-minute slot.
 
 The days are planned a week ahead by a Claude task on the owner's PC every Monday
 (`.claude/skills/flashgames-week/SKILL.md`): it picks each day's game and modifiers from the games' live
@@ -25,7 +32,7 @@ A game is in the rotation when:
   "id": "dungeonjoe",
   "name": "Dungeon Joe",
   "tagline": "A souls-like dungeon crawl",
-  "goal": "Get as deep as you can in 15 minutes.",
+  "goal": "Get as deep as you can before time runs out.",
   "scoring": "100 per room cleared, 10 per kill, 2,000 per boss, 1,000 per new zone.",
   "maxScore": 1000000,
   "pick": [2, 3],
@@ -40,6 +47,8 @@ A game is in the rotation when:
 - `maxScore`: the server refuses scores above it (a sanity cap, not a target).
 - `pick`: how many modifiers a day should get, `[min, max]`. The planner never puts two together when either lists
   the other in `excludes` (`tools/plans.mjs check` enforces it). `weight` is an optional hint (default 1).
+- `limits` (optional): the run lengths the game can do, in seconds. Leave it out for both (900 and 300); `[900]` keeps
+  the game out of the 5-minute slot (`tools/plans.mjs check` enforces it).
 - `modifiers`: 8 or more. Make them quirky and big: they should change how the run plays, not nudge a number by
   10%. Every id in this file must work in the game, alone and with any modifier it doesn't exclude.
 - Keep ids stable once live: old days' plans refer to them.
@@ -60,17 +69,17 @@ In a run the game must:
 3. **Touch no saves.** Never read or write the player's normal saves, progress, unlocks, achievements, stats,
    cloud profile or leaderboards. A run is a throwaway in-memory game. Never ask for sign-in.
 4. **Call `await FlashRun.ready()`** once the run is built and playable, and keep it paused until that resolves.
-   FlashGames shows 3-2-1 and starts the 15-minute clock as it resolves.
+   FlashGames shows 3-2-1 and starts the run's clock (15 or 5 minutes) as it resolves.
 5. **Report the score** with `FlashRun.score(n, detail)` whenever it changes: a whole number that never goes
    down, and a short line that explains it ("Zone 2 · 14 rooms · 112 kills"). FlashGames shows both and saves
    them to the server as you play, so a closed tab keeps its score.
 6. **End the run** with `FlashRun.over(n, detail, reason)` if the game itself ends it: `'won'` (beat everything;
    add a time bonus from `FlashRun.timeLeft()` if you like) or `'dead'` (the game's own rules, or a modifier, end
    the run). Death in a game whose normal rules continue after dying (respawn at a bonfire) should keep going.
-7. **Stop at the end of time:** `FlashRun.onEnd(fn)` is called when the 15 minutes are up. Freeze the game (stop
+7. **Stop at the end of time:** `FlashRun.onEnd(fn)` is called when the run's time is up. Freeze the game (stop
    the simulation, ignore input) and show the final score. Calling `over()` from it is optional.
 8. **Fit the frame.** The game runs in an iframe below a 44 px FlashGames bar; it must fill whatever size it gets.
-   Don't show your own 15-minute timer (FlashGames shows it); showing the day's modifiers in a corner is welcome.
+   Don't show your own run timer (FlashGames shows it); showing the day's modifiers in a corner is welcome.
 
 `FlashRun.has(id)`, `FlashRun.mods`, `FlashRun.seed`, `FlashRun.rng(salt)`, `FlashRun.timeLeft()`,
 `FlashRun.elapsed()`, `FlashRun.running()` and `FlashRun.isOver()` are there to help (types in

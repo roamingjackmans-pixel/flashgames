@@ -85,56 +85,94 @@ export interface Mod {
   name: string;
   text: string;
 }
-export interface Plan {
-  date: string;
+/** the day's two runs: a 15-minute one and a 5-minute one */
+export type EventId = 'long' | 'short';
+export interface GameInfo {
+  id: string;
+  name: string;
+  tagline: string;
+  goal: string;
+  scoring: string;
+  path: string;
+}
+/** one of the day's runs: a game, its modifiers, how long it is and what its top three places score */
+export interface PlanEvent {
+  id: EventId;
+  limit: number;
+  points: number[];
   title: string;
   blurb: string;
-  game: { id: string; name: string; tagline: string; goal: string; scoring: string; path: string };
+  game: GameInfo;
   mods: Mod[];
+}
+export interface Plan {
+  date: string;
+  events: PlanEvent[];
   encore: string | null;
 }
-export interface Row {
-  userId: string;
-  name: string;
+export type Medal = 'gold' | 'silver' | 'bronze';
+/** a player's best in one of the day's runs, with their place and points in it */
+export interface RunPlace {
   score: number;
   detail: string;
   runs: number;
   place: number;
+  points: number;
+}
+/** a player's day among you and your friends: points from both runs, and the place they make */
+export interface Standing {
+  userId: string;
+  name: string;
+  points: number;
+  place: number;
   me: boolean;
+  long: RunPlace | null;
+  short: RunPlace | null;
   medal?: Medal | null;
 }
-export type Medal = 'gold' | 'silver' | 'bronze';
 export interface Stats {
   medals: Record<Medal, number>;
   played: number;
   streak: number;
 }
-/** a day that is over: its run, and you and your friends on its board (with medals) */
+/** a day that is over: its runs, and you and your friends on it (with medals) */
 export interface PastDay {
   date: string;
   plan: Plan;
   players: number;
-  board: Row[];
+  standings: Standing[];
+}
+export interface MyRun {
+  best: number | null;
+  detail: string;
+  runs: number;
 }
 export interface Today {
   date: string;
   serverNow: number;
   endsAt: number;
-  limit: number;
   plan: Plan | null;
   players: number;
-  board?: Row[];
-  me?: { id: string; name: string; best: number | null; detail: string; runs: number };
+  standings?: Standing[];
+  me?: { id: string; name: string; events: Record<EventId, MyRun> };
   yesterday?: PastDay;
   stats?: Stats;
 }
-export interface DayRecord {
-  date: string;
+/** your best in one of a day's runs (place and points once the day is settled) */
+export interface DayRun {
   score: number;
   detail: string;
   game: string;
   name: string;
   title: string;
+  place?: number;
+  points?: number;
+}
+export interface DayRecord {
+  date: string;
+  long?: DayRun;
+  short?: DayRun;
+  points?: number;
   place?: number;
   of?: number;
   medal?: Medal | null;
@@ -160,6 +198,7 @@ export interface FriendsView {
 export interface RunStart {
   run: string;
   date: string;
+  ev: EventId;
   limit: number;
   path: string;
   flash: string;
@@ -173,7 +212,7 @@ export const api = {
   today: () => call<Today>('GET', '/fg/today'),
   day: (date: string) => call<PastDay>('GET', `/fg/day?date=${encodeURIComponent(date)}`),
   profile: (userId?: string) => call<Profile>('GET', `/fg/profile${userId ? `?user=${encodeURIComponent(userId)}` : ''}`),
-  startRun: (date: string) => call<RunStart>('POST', '/fg/runs', { date }),
+  startRun: (date: string, ev: EventId) => call<RunStart>('POST', '/fg/runs', { date, ev }),
   go: (run: string) => call<{ ok: boolean; startedAt: number; endsAt: number }>('POST', `/fg/runs/${run}/go`, {}),
   score: (run: string, score: number, detail: string, final: boolean) => call<{ ok: boolean; best: number }>('POST', `/fg/runs/${run}/score`, { score, detail, final }),
   friends: () => call<FriendsView>('GET', '/friends'),

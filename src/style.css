@@ -337,7 +337,74 @@ input:focus {
 .encore {
   color: var(--lime);
   font-weight: 700;
-  margin: 2px 0;
+  margin: 12px 0 2px;
+}
+
+/* the day's two runs: the 15-minute one, then the 5-minute one */
+.run-card {
+  margin-top: 18px;
+}
+.run-card + .run-card {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 3px dashed rgba(255, 255, 255, 0.2);
+}
+.run-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  font: 900 14px/1.2 var(--display);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--zap);
+}
+.run-card.short .run-label {
+  color: var(--lime);
+}
+.run-points {
+  color: #cfc8ff;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: none;
+}
+.run-card .game-name {
+  margin-top: 8px;
+}
+.run-card.short .game-name {
+  font-size: clamp(28px, 4.6vw, 46px);
+}
+.run-card .day-title {
+  font-size: 22px;
+}
+.run-card.short .btn.play {
+  -webkit-text-stroke: 1.5px #0a3577;
+  text-shadow: 0 3px 0 #0b3a85;
+  background: linear-gradient(#8fe6ff, #2d93ff 48%, #1668d8 52%, #43a6ff);
+  box-shadow: 0 6px 0 #0b3a85, 0 14px 28px rgba(0, 0, 0, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.55);
+}
+.day-rule {
+  margin: 22px 0 0;
+  font-size: 14px;
+  color: #cfc8ff;
+}
+.run-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(54, 224, 255, 0.16);
+  color: var(--zap);
+  font: 800 11px/1 var(--display);
+  letter-spacing: 0.5px;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.past-ev + .past-ev {
+  margin-top: 2px;
+}
+.preview-ev {
+  margin-top: 10px;
 }
 
 .mods {
@@ -519,6 +586,11 @@ input:focus {
 .row .score {
   font: 900 18px/1 var(--display);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.row .score small {
+  font-size: 12px;
+  color: var(--muted);
 }
 .y-title {
   margin: 4px 0 0;

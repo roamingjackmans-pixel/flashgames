@@ -5,10 +5,12 @@ description: Plan next week's FlashGames daily challenges (Monday to Sunday), ke
 
 # FlashGames weekly planner
 
-FlashGames (josephjackman.com/games/flashgames/, repo `C:\dev\FlashGames`) is a daily 15-minute speedrun of one of
-the owner's single-player games with 2–3 crazy modifiers. Everyone plays the same run that day; friends compete;
-medals are counted forever. The server (Shoallhell's, `C:\dev\Shoallhell\server\flashgames.js`, on Fly.io as app
-`shoallhell`) only stores the plans you upload and keeps score. **You decide what every day is.** That is the point
+FlashGames (josephjackman.com/games/flashgames/, repo `C:\dev\FlashGames`) is two daily speedruns of the owner's
+single-player games, a 15-minute run and a 5-minute run, each with 2–3 crazy modifiers. Everyone plays the same runs
+that day; each run's top three among friends score points (10/7/3 and 5/2/1), the day goes by points (a tie to the
+better 15-minute place), and medals are counted forever. The server (Shoallhell's,
+`C:\dev\Shoallhell\server\flashgames.js`, on Fly.io as app `shoallhell`) only stores the plans you upload and keeps
+score. **You decide what every day is.** That is the point
 of this task: it runs on the owner's PC so each week can use what the games have become, with new modifiers and new
 games, instead of a server picking at random.
 
@@ -75,20 +77,26 @@ live before you upload, feature them this week; if not, next week.
 
 ## 5. Plan the week
 
-A good week:
+Every day has **two runs**: `long` (15 minutes) and `short` (5 minutes), two different games. A good week:
 
-- Seven days, Monday to Sunday. Never the same game two days running. Each game about once a week; every game at
-  least once every two weeks. Lean toward what friends actually play (players and runs from step 1).
-- 2–3 modifiers a day, inside the game's `pick` range, never a pair that `excludes` each other, never the exact combo
+- Seven days, Monday to Sunday, 14 runs. Never the same game two days running (in either slot). Each game once or
+  twice a week; every game at least once every two weeks. Lean toward what friends actually play (players and runs
+  from step 1).
+- The 5-minute slot suits games where a short run is still a full arc: arcade, fights, hands of cards, a fishing
+  trip. Slow tactics or long levels go in the 15-minute slot; a game whose flash.json says `"limits": [900]` must
+  (`check` enforces it). Pair the two so the day has contrast (a long crawl and a quick brawl).
+- 2–3 modifiers a run, inside the game's `pick` range, never a pair that `excludes` each other, never the exact combo
   of the last 60 days (`log.md`). Feature the new modifiers. Weekends get the wildest combos.
-- `title`: short and funny, in the Dungeon Joe world's voice (e.g. "Glass Joe's Turbo Tuesday"). `blurb`: one or two
-  sentences of flavour. The modifier cards already state the rules, so don't repeat them. Leave out `seed` (the
-  server picks one).
+- Each run's `title`: short and funny, in the Dungeon Joe world's voice (e.g. "Glass Joe's Turbo Tuesday"). `blurb`:
+  one or two sentences of flavour. The modifier cards already state the rules, so don't repeat them. Leave out
+  `seed` (the server picks one).
 
 Write `C:\Users\jjack\.flashgames\plans\<Monday's date>.json`, an array of short plans:
 
 ```json
-[{ "date": "2026-11-30", "game": "dungeonjoe", "mods": ["glass", "turbo"], "title": "…", "blurb": "…" }]
+[{ "date": "2026-11-30",
+   "long":  { "game": "dungeonjoe", "mods": ["glass", "turbo"], "title": "…", "blurb": "…" },
+   "short": { "game": "nixies", "mods": ["…", "…"], "title": "…", "blurb": "…" } }]
 ```
 
 ```powershell
@@ -101,7 +109,8 @@ If the upload fails, retry a few times, a minute apart. If it still fails, keep 
 
 ## 6. Log and report
 
-Append to `C:\Users\jjack\.flashgames\log.md`: today's date; each planned day (date, game, modifier ids, title); code
+Append to `C:\Users\jjack\.flashgames\log.md`: today's date; each planned day (date, and for each run: 15 or 5
+minutes, game, modifier ids, title); code
 changes (repo and commit); games added; anything that failed. End with a short report for the owner: the week
 planned (it's his PC, so he may see it), what changed in the games, and anything that failed or needs him.
 

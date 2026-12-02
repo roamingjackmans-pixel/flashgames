@@ -1,8 +1,9 @@
 # CLAUDE.md — FlashGames
 
-FlashGames is a daily 15-minute speedrun of one of the owner's single-player games, with 2–3 crazy modifiers. One
-run a day (as many tries as you like, best counts), the same run for everyone, a board of you and your friends, a
-year of daily bests and medals forever. Hosted at `https://josephjackman.com/games/flashgames/`; accounts, friends
+FlashGames is two daily speedruns of the owner's single-player games, a 15-minute one and a 5-minute one (usually
+different games), each with 2–3 crazy modifiers. As many tries as you like, best counts; the same runs for everyone;
+each run's top three among you and your friends score points (10/7/3 and 5/2/1) and the day goes by points (a tie to
+the better 15-minute place); a year of days and medals forever. Hosted at `https://josephjackman.com/games/flashgames/`; accounts, friends
 and the boards are **Shoallhell's server** (`C:\dev\Shoallhell\server\flashgames.js`, Fly.io app `shoallhell`).
 
 ## Read first
