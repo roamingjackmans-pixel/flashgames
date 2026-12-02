@@ -49,7 +49,7 @@ stays out of this week's plans (say so).
 
 ## 3. Bring in a new game (at most one a week)
 
-Candidates are in `C:\dev\*` and `C:\dev\DungeonJoe\deploy\library.json`. A game qualifies when it is on
+Candidates are in `C:\dev\*` and `C:\dev\GamesSite\deploy\library.json`. A game qualifies when it is on
 josephjackman.com/games, fully built, and has a **standard single-player campaign** (no party, social or
 multiplayer-only games). Skip anything in `rotation.json`'s `notInRotation`, unless its reason says when to add it
 and that has come true (e.g. JoeBrawla once it's deployed). If one qualifies:
@@ -61,9 +61,9 @@ and that has come true (e.g. JoeBrawla once it's deployed). If one qualifies:
    way that game deploys (`rotation.json` shows how the others do it).
 3. Add it to `rotation.json` (and remove it from `notInRotation`), and commit and push FlashGames.
 4. Don't plan it until its `flash.json` is live.
-5. The FlashGames card on the games page shows the rotation playing in a grid (`C:\dev\DungeonJoe\deploy\previews\montage.py`;
+5. The FlashGames card on the games page shows the rotation playing in a grid (`C:\dev\GamesSite\deploy\previews\montage.py`;
    its docstring says how). Rebuild it with the new game's recording in place of one of the six, look at a few frames,
-   and commit the two `flashgames*.webp` files to the games repo.
+   and commit the two `flashgames*.webp` files to the games repo (`C:\dev\GamesSite`).
 
 ## 4. Fresh modifiers (2–4 a week)
 
@@ -113,7 +113,7 @@ planned (it's his PC, so he may see it), what changed in the games, and anything
 - Or run FlashGames locally: `npm run dev` in `C:\dev\FlashGames` starts the Shoallhell server and the page on
   http://localhost:5177/games/flashgames/, and mirrors the built games at `/games/<id>/` (see `LOCAL_GAMES` in
   `vite.config.ts`). Upload a test plan with `node tools/plans.mjs upload <file> --local`.
-- Playwright is installed in `C:\dev\FlashGames` and `C:\dev\DungeonJoe`; keep throwaway scripts in the session's
+- Playwright is installed in `C:\dev\FlashGames`, `C:\dev\GamesSite` and `C:\dev\DungeonJoe`; keep throwaway scripts in the session's
   scratch folder. Check that the run boots straight into play, that score messages arrive (iframe it in a parent
   page that logs `message` events), that it freezes at the limit, and that the game's normal saves in localStorage
   are unchanged.

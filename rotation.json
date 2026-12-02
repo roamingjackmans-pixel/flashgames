@@ -6,10 +6,10 @@
       "name": "Dungeon Joe",
       "path": "/games/dungeonjoe/",
       "source": "C:\\dev\\DungeonJoe",
-      "repo": "roamingjackmans-pixel/games",
+      "repo": "roamingjackmans-pixel/dungeonjoe",
       "flashJson": "public/flash.json",
       "check": "npm run typecheck; npm run lint; npm test; npm run build",
-      "deploy": "Commit and push main of the games repo (C:\\dev\\DungeonJoe). Its deploy workflow builds Dungeon Joe and republishes the whole /games/ site (about 5 minutes)."
+      "deploy": "Push main of the dungeonjoe repo (C:\\dev\\DungeonJoe; its own repo since 2026-12-02). Its ready workflow updates the ready branch; the games site picks it up within 10 minutes, or right away with: gh workflow run deploy.yml -R roamingjackmans-pixel/games"
     },
     {
       "id": "infinitehive",
@@ -17,9 +17,9 @@
       "path": "/games/infinitehive/",
       "source": "C:\\dev\\Infinite Hive",
       "repo": null,
-      "flashJson": "flash.json (the live copy is C:\\dev\\DungeonJoe\\deploy\\infinitehive\\flash.json)",
+      "flashJson": "flash.json (the live copy is C:\\dev\\GamesSite\\deploy\\infinitehive\\flash.json)",
       "check": "node build.mjs, then a browser check of ?flash= runs",
-      "deploy": "Not a git repo: back up src/ first. Bump VERSION, node build.mjs, copy 'The Infinite Hive.html' to C:\\dev\\DungeonJoe\\deploy\\infinitehive\\index.html and flash.json beside it, then commit and push the games repo."
+      "deploy": "Not a git repo: back up src/ first. Bump VERSION, node build.mjs, copy 'The Infinite Hive.html' to C:\\dev\\GamesSite\\deploy\\infinitehive\\index.html and flash.json beside it, then commit and push the games repo (C:\\dev\\GamesSite)."
     },
     {
       "id": "geodegobbler",
@@ -27,9 +27,9 @@
       "path": "/games/geodegobbler/",
       "source": "C:\\dev\\Geodes",
       "repo": null,
-      "flashJson": "flash.json (the live copy is C:\\dev\\DungeonJoe\\deploy\\geodegobbler\\flash.json)",
+      "flashJson": "flash.json (the live copy is C:\\dev\\GamesSite\\deploy\\geodegobbler\\flash.json)",
       "check": "node build.mjs, then a browser check of ?flash= runs",
-      "deploy": "Not a git repo: back up src/ first. Bump VERSION, node build.mjs, copy dist/index.html to C:\\dev\\DungeonJoe\\deploy\\geodegobbler\\index.html and flash.json beside it, then commit and push the games repo with a 'Geode Gobbler vX.Y.Z: ...' message."
+      "deploy": "Not a git repo: back up src/ first. Bump VERSION, node build.mjs, copy dist/index.html to C:\\dev\\GamesSite\\deploy\\geodegobbler\\index.html and flash.json beside it, then commit and push the games repo (C:\\dev\\GamesSite) with a 'Geode Gobbler vX.Y.Z: ...' message."
     },
     {
       "id": "altwhiskerwars",

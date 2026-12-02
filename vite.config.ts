@@ -26,8 +26,8 @@ function gameVersion(): string {
  */
 const LOCAL_GAMES: Record<string, string> = {
   dungeonjoe: '../DungeonJoe/dist',
-  infinitehive: '../DungeonJoe/deploy/infinitehive',
-  geodegobbler: '../DungeonJoe/deploy/geodegobbler',
+  infinitehive: '../GamesSite/deploy/infinitehive',
+  geodegobbler: '../GamesSite/deploy/geodegobbler',
   altwhiskerwars: '../AltWhiskerWars/public',
   smashyourbros: '../SmashYourBros/dist',
   shoallhell: '../Shoallhell/dist',
