@@ -9,8 +9,8 @@ points against your friends, take the day, collect medals, come back tomorrow fo
 
 ## How a day works
 
-- **The day's two runs.** A 15-minute run and a 5-minute run, usually two different games, each with 2–3
-  modifiers and a seed. Same for everyone. They change at **midnight US Central**, and old days can't be played.
+- **The day's two runs.** A 15-minute run and a 5-minute run, always two different games, each with 2–3
+  modifiers and a seed. Any game can be either. Same for everyone. They change at **midnight US Central**, and old days can't be played.
 - **Play as often as you like.** Each run is timed on FlashGames' clock (3-2-1, then go). Your best in each run is
   your score for it. The game shows its score as you play; it's saved as you go, so closing the tab keeps it.
 - **Points.** In each run, the top three among you and your friends score points: 10, 7 and 3 in the 15-minute run,

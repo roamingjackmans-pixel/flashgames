@@ -77,14 +77,16 @@ live before you upload, feature them this week; if not, next week.
 
 ## 5. Plan the week
 
-Every day has **two runs**: `long` (15 minutes) and `short` (5 minutes), two different games. A good week:
+Every day has **two runs**: `long` (15 minutes) and `short` (5 minutes), always two different games (never the
+same game twice in a day: `check` and the server refuse it). A good week:
 
 - Seven days, Monday to Sunday, 14 runs. Never the same game two days running (in either slot). Each game once or
   twice a week; every game at least once every two weeks. Lean toward what friends actually play (players and runs
   from step 1).
-- The 5-minute slot suits games where a short run is still a full arc: arcade, fights, hands of cards, a fishing
-  trip. Slow tactics or long levels go in the 15-minute slot; a game whose flash.json says `"limits": [900]` must
-  (`check` enforces it). Pair the two so the day has contrast (a long crawl and a quick brawl).
+- Every game can go in either slot: a 5-minute run that doesn't get far (Shoallhell, Scaredy Loafs, Alt Whisker Wars)
+  is fine (owner, 2026-12-02). Give each game turns in both slots over two weeks, and pair the two so the day has
+  contrast (a long crawl and a quick brawl). Only a game whose flash.json says `"limits": [900]` stays out of the
+  5-minute slot (`check` enforces it).
 - 2–3 modifiers a run, inside the game's `pick` range, never a pair that `excludes` each other, never the exact combo
   of the last 60 days (`log.md`). Feature the new modifiers. Weekends get the wildest combos.
 - Each run's `title`: short and funny, in the Dungeon Joe world's voice (e.g. "Glass Joe's Turbo Tuesday"). `blurb`:

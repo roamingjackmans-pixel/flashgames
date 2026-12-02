@@ -8,8 +8,9 @@ FlashGames (`josephjackman.com/games/flashgames/`) is two daily speedruns of the
 game in the rotation can be given either slot, so never assume 15 minutes: anything time-based (difficulty and spawn
 ramps, a clock, bonuses for time left) works from `FlashRun.limit`, `timeLeft()` and `elapsed()`, so a 5-minute run
 goes through the same arc, only faster. `goal` and `scoring` in flash.json never name a length ("before time runs
-out"). A game whose runs can't fit in 5 minutes says so in flash.json with `"limits": [900]`, and the planner keeps it
-to the 15-minute slot.
+out"). Every game plays both lengths: a 5-minute run that doesn't get far (one Shoallhell scenario, a third of
+Scaredy Loafs' waves) is fine (owner, 2026-12-02). `"limits": [900]` in flash.json is only for a game that technically
+can't run for 5 minutes; the planner then keeps it to the 15-minute slot.
 
 The days are planned a week ahead by a Claude task on the owner's PC every Monday
 (`.claude/skills/flashgames-week/SKILL.md`): it picks each day's game and modifiers from the games' live
@@ -47,8 +48,8 @@ A game is in the rotation when:
 - `maxScore`: the server refuses scores above it (a sanity cap, not a target).
 - `pick`: how many modifiers a day should get, `[min, max]`. The planner never puts two together when either lists
   the other in `excludes` (`tools/plans.mjs check` enforces it). `weight` is an optional hint (default 1).
-- `limits` (optional): the run lengths the game can do, in seconds. Leave it out for both (900 and 300); `[900]` keeps
-  the game out of the 5-minute slot (`tools/plans.mjs check` enforces it).
+- `limits` (optional): the run lengths the game can do, in seconds. Leave it out (both, 900 and 300): not getting far
+  in 5 minutes is fine. `[900]` keeps a game that can't run 5 minutes at all out of that slot (`plans.mjs check`).
 - `modifiers`: 8 or more. Make them quirky and big: they should change how the run plays, not nudge a number by
   10%. Every id in this file must work in the game, alone and with any modifier it doesn't exclude.
 - Keep ids stable once live: old days' plans refer to them.

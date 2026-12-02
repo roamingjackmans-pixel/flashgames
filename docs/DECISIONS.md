@@ -49,11 +49,15 @@ count. The server gave the days settled under the old rule their medals again, o
 The home page's "Past days" panel steps through every day you played, not only yesterday (`GET /fg/day?date=`).
 
 **D12 (2026-12-02) Two runs a day, scored by points** (owner). Every day has a 15-minute run and a 5-minute run,
-usually different games (a plan's `events`: `long` and `short`; the server sets their lengths, 900 and 300 seconds).
+always different games (a plan's `events`: `long` and `short`; the server sets their lengths, 900 and 300 seconds).
 In each run the top three among you and your friends score points: 10, 7, 3 in the 15-minute run and 5, 2, 1 in the
 5-minute run. The day's places go by points; equal points go to the better place in the 15-minute run (then the
 5-minute run; still equal shares the place). The day's top three get the medals, as before (D11). Plans in the old
 one-game shape are a day with only a 15-minute run, and days stored before the change read as one, so the year of
 days and the medals carry over unchanged. Today's plan can gain a 5-minute run even after its 15-minute run has been
-played (a run that has been played can't change). A game that can't do a 5-minute run says `"limits": [900]` in its
-flash.json.
+played (a run that has been played can't change).
+
+**D13 (2026-12-02) Any game in either slot, never the same game twice in a day** (owner). Every rotation game can
+be the 5-minute run, even one that doesn't get far in 5 minutes (Shoallhell, Scaredy Loafs, Alt Whisker Wars):
+Shoallhell's `"limits": [900]` was taken out the same day. `limits` stays only for a game that can't run 5 minutes
+at all. A day's two runs are never the same game: `tools/plans.mjs check` and the server (`cleanPlan`) both refuse it.

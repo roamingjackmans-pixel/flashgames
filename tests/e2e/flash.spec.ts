@@ -12,6 +12,8 @@ async function admin(method: string, p: string, body?: unknown): Promise<Record<
 }
 
 const game = { id: 'fg-test', name: 'Test Game', tagline: 'A stand-in', goal: 'Click.', scoring: '100 a click with Big.', path: '/games/fg-test/', maxScore: 100000 };
+// the day's two runs are always different games: the same stand-in page under another id
+const game2 = { ...game, id: 'fg-test-two', name: 'Test Game Two' };
 const mods = [
   { id: 'big', name: 'Big Clicks', text: 'Every click is 100.' },
   { id: 'wobble', name: 'Wobble', text: 'Does nothing.' },
@@ -59,18 +61,22 @@ test('two runs a day: plan, play, points, friends, medals, past days', async ({ 
         date: today,
         events: [
           { id: 'long', title: 'Test Tuesday', blurb: 'Clicking, but louder.', game, mods, seed: 101 },
-          { id: 'short', title: 'Quick Clicks', blurb: 'Five minutes of it.', game, mods, seed: 202 },
+          { id: 'short', title: 'Quick Clicks', blurb: 'Five minutes of it.', game: game2, mods, seed: 202 },
         ],
       },
     ],
   });
   expect(up.stored).toEqual([today]);
+  // never the same game twice in a day
+  const twins = await admin('PUT', '/fg/admin/plans', { plans: [{ date: today, events: [{ id: 'long', title: 'A', game, mods }, { id: 'short', title: 'B', game, mods }] }] });
+  expect(twins.refused[0].error).toMatch(/different games/);
 
   const a = await (await browser.newContext()).newPage();
   await signUp(a, 'Ann');
   await expect(a.locator('.run-card .run-label > span:first-child')).toHaveText(['15-minute run', '5-minute run']);
   await expect(a.locator('.run-card.short .btn.play small')).toHaveText('5:00');
   await expect(a.locator('.run-card.long .mod-name')).toHaveText(['Big Clicks', 'Wobble']);
+  await expect(a.locator('.run-card .game-name')).toHaveText(['Test Game', 'Test Game Two']);
   await play(a, 3, 'end', 'long');
   await expect(a.locator('.run-card.long .mine .best')).toHaveText('300');
   await expect(a.locator('.today-board .row.me .score')).toHaveText('10 pts');
